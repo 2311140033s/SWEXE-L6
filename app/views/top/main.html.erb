@@ -1,0 +1,43 @@
+<h1>ツイート一覧</h1>
+
+<% if logged_in? %>
+  <p>ようこそ <%= current_user.uid %> さん | 
+     <%= link_to 'ログアウト', logout_path %></p>
+
+  <%= form_with url: tweets_path, method: :post do %>
+    <%= text_field_tag :message, nil, placeholder: "ツイートを入力" %>
+    <%= submit_tag "投稿" %>
+  <% end %>
+<% else %>
+  <p><%= link_to 'ログイン', login_form_path %> または 
+     <%= link_to 'ユーザ登録', new_user_path %></p>
+<% end %>
+
+<hr>
+
+<% @tweets.each do |t| %>
+  <div style="margin-bottom: 10px;">
+    <strong><%= t.user&.uid || "匿名" %></strong>：
+    <%= t.message %><br>
+
+    <% if logged_in? %>
+      <% if t.liked?(current_user) %>
+        <% like = t.likes.find_by(user_id: current_user.id) %>
+        <%= button_to "💔 いいね解除 (#{t.likes.count})", like_path(like), 
+                      method: :delete, style: "color:red;" %>
+      <% else %>
+        <%= button_to "❤️ いいね (#{t.likes.count})", 
+                      likes_path(tweet_id: t.id), method: :post %>
+      <% end %>
+    <% else %>
+      ❤️ <%= t.likes.count %> 件
+    <% end %>
+
+    <% if logged_in? && t.user_id == current_user.id %>
+      <%= button_to '削除', tweet_path(t), 
+                    method: :delete, 
+                    data: { confirm: '削除しますか？' } %>
+    <% end %>
+  </div>
+  <hr>
+<% end %>
